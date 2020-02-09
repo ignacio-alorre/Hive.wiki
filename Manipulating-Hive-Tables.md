@@ -55,8 +55,8 @@ It is required then to give a default value to that column in the avro schema, o
 
 ```json
 {
-    "name" : "EXPERIMENT",
-    "type" : [ "null", "string" ],
-    "default" : null
-  }
+  "name" : "EXPERIMENT",
+  "type" : [ "null", "string" ],
+  "default" : null
+}
 ```
