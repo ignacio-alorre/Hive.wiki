@@ -60,3 +60,9 @@ It is required then to give a default value to that column in the avro schema, o
   "default" : null
 }
 ```
+
+Otherwise when querying the table it will trigger the following exception
+
+```
+Bad status for request TFetchResultsReq... : TFetchResultsResp(status=TStatus(errorCode=0, errorMessage='java.io.IOException: org.apache.avro.AvroTypeException: Found topLevelRecord, expecting exampleTb, missing required field EXPERIMENT
+```
