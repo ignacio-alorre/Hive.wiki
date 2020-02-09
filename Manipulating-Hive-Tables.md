@@ -51,7 +51,7 @@ TBLPROPERTIES ('avro.schema.url'='hdfs:////apps/conf/avro/raw/example/example_sc
 
 The scenario is as follows: You are getting for several months avro files with 10 columns. But since Today, one new column is added to the avro files (that is 11 from now on). You need to create a table which is able to point to the historical files with 10 columns and the new files with 11.
 
-It is required then to give a default value to that column in the avro schema, or it will create an exception
+It is required then to give a default value to that column in the avro schema
 
 ```json
 {
