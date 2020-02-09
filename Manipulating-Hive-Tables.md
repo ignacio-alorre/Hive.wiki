@@ -1,13 +1,27 @@
 ## 1- Creating a Hive table on Avro files
 
 ```sql
-CREATE External TABLE IF NOT EXISTS exampleTb
+CREATE EXTERNAL TABLE IF NOT EXISTS exampleTb
 STORED AS AVRO
 LOCATION '/data/raw/example/full/'
 TBLPROPERTIES ('avro.schema.url'='hdfs:////apps/conf/avro/raw/example/example_schema.avsc');
 ```
 
 ## 2- Creating a Hive table on Parquet Files
+
+First we need to create an avro table, given the required schema as ```avsc```. Then we can create a parquet table using the avro one as a reference.
+
+```
+CREATE External TABLE IF NOT EXISTS exampleTb
+STORED AS AVRO
+LOCATION '/data/raw/example/full/'
+TBLPROPERTIES ('avro.schema.url'='hdfs:////apps/conf/avro/raw/example/example_schema.avsc');
+
+CREATE EXTERNAL TABLE IF NOT EXISTS exampleTbParquet
+LIKE exampleTb
+STORED AS PARQUET
+LOCATION '/data/raw/example/full/parquetVersion/'
+```
 
 ## 3- Creating a Hive table wrapping full & incremental
 
@@ -27,9 +41,22 @@ We need to set the following flags, so the table look for the avro files nested 
 set hive.mapred.supports.subdirectories=TRUE;
 set mapred.input.dir.recursive=TRUE;
 
-CREATE External TABLE IF NOT EXISTS exampleTb
+CREATE EXTERNAL TABLE IF NOT EXISTS exampleTb
 STORED AS AVRO
 LOCATION '/data/raw/example/'
 TBLPROPERTIES ('avro.schema.url'='hdfs:////apps/conf/avro/raw/example/example_schema.avsc');
 ```
- 
+
+## 4- Creating a Hive table which contains a new column with respect the historical version
+
+The scenario is as follows: You are getting for several months avro files with 10 columns. But since Today, one new column is added to the avro files (that is 11 from now on). You need to create a table which is able to point to the historical files with 10 columns and the new files with 11.
+
+It is required then to give a default value to that column in the avro schema, or it will create an exception
+
+```json
+{
+    "name" : "EXPERIMENT",
+    "type" : [ "null", "string" ],
+    "default" : null
+  }
+```
