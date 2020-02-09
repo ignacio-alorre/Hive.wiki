@@ -1,4 +1,4 @@
-## Creating a Hive table on Avro files
+## 1- Creating a Hive table on Avro files
 
 ```sql
 CREATE External TABLE IF NOT EXISTS exampleTb
@@ -7,9 +7,9 @@ LOCATION '/data/raw/example/full/'
 TBLPROPERTIES ('avro.schema.url'='hdfs:////apps/conf/avro/raw/example/example_schema.avsc');
 ```
 
-## Creating a Hive table on Parquet Files
+## 2- Creating a Hive table on Parquet Files
 
-## Creating a Hive table wrapping full & incremental
+## 3- Creating a Hive table wrapping full & incremental
 
 The scenario is as follows: there was an initial load of data with all the historical files, which were placed under a subdirectory named ```full```. Then everyday new data is coming to the table in an incremental way. This data is stored under ```incremental```, and it is placed in an independent directory based on the ingestion date, for example ```dd-MM-yyyy```. For example:
 
