@@ -66,3 +66,6 @@ Otherwise when querying the table it will trigger the following exception
 ```
 Bad status for request TFetchResultsReq... : TFetchResultsResp(status=TStatus(errorCode=0, errorMessage='java.io.IOException: org.apache.avro.AvroTypeException: Found topLevelRecord, expecting exampleTb, missing required field EXPERIMENT
 ```
+
+**Note** In the opposite scenario, where we need to drop a column from the original dataset. For example a Hive table with 9 columns instead of 10. Here they share an approach, which I am not sure if it is the best one: https://stackoverflow.com/questions/25032097/hive-load-specific-columns
+
