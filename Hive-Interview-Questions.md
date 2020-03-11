@@ -32,6 +32,33 @@ It is a way of dividing a table into related parts based on the values of the se
 
 Tables or partitions are sub-divided into buckets, to provide extra structure to the data that may be used for more efficient querying. Bucketing works based on the value of hash function of some column of a table.
 
+For example, a table named Tab1 contains employee data such as id, name, dept, and yoj (i.e., year of joining). Suppose you need to retrieve the **details of all employees who joined in 2012**. A **query searches the whole table for the required information**. However, if you **partition the employee data** with the **year** and **store** it in a **separate file**, it reduces the query processing time. The following example shows how to partition a file and its data:
 
+*/tab1/employeedata/filecombined*
+```
+id, name, dept, yoj
+1, gopal, TP, 2012
+2, kiran, HR, 2012
+3, kaleel,SC, 2013
+4, Prasanth, SC, 2013
+```
 
-Basically, for the purpose of grouping similar type of data together on the basis of column or partition key
+The above data is partitioned into two files using year:
+
+*/tab1/employeedata/2012/file2*
+```
+1, gopal, TP, 2012
+2, kiran, HR, 2012
+```
+
+*/tab1/employeedata/2013/file3*
+```
+3, kaleel,SC, 2013
+4, Prasanth, SC, 2013
+```
+
+****
+
+**Sources**
+
+* https://www.tutorialspoint.com/hive/hive_partitioning.htm
