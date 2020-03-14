@@ -137,8 +137,44 @@ It is recommended to segregate HIVE table data into multiple files only when the
 
 This is where the concept of bucketing comes in. Bucketing is an optimization technique similar to partitioning. You can use bucketing if you need to run queries on columns that have huge data, which makes it difficult to create partitions. The Bucketing optimization technique in Hive can be shown in the following diagram:
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/bucketing.png" alt="bucketing" width="500"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/bucketing.png" alt="bucketing" width="800"/>
 
+**What do buckets do?**
+
+The distribute the data load into a user-dfined set of clusters by calculating the hash code of the key mentioned in the query.
+
+```SQL
+CREATE TABLE page_views(user_id INT, session_id BIGINT, url STRING)
+PARTITIONED BY (day INT)
+CLUSTERED BY (user_id) INTO 100;
+```
+
+As per the syntax, the data would be classified depending on the hash number of user underscore id into 100 buckets.
+
+The processor will first calculate the hash number of the user underscore id in the query and will look for only that bucket.
+
+### 9- Built-in functions of Hive
+
+Basic Hive has the following categories of built-in functions
+
+* **Mathematical**: For mathematical operations, you can use the examples of the round, floor, and so on.
+
+* **Collection**: For collections, you can use size, map keys, and so on.
+
+* **Type conversion**: For data type conversions, you can use a cast.
+
+* **Date**: For dates, use the following APIs like a year, datediff, and so on.
+
+* **Conditional**: For conditional functions, use if, case, and coalesce.
+
+* **String*: For string files, use length, reverse, and so on.
+
+HiveQL functions
+
+* WHERE
+* GROUP
+* SORT
+* JOIN
 
 **Sources**
 
