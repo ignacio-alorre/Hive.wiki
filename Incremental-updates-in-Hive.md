@@ -34,3 +34,7 @@ The tables and views that will be a part of the Incremental Update Workflow are:
 
 **reporting_table**: A HIVE Local table that holds the most up-to-date records for reporting purposes. It is also used to overwrite the base_table at the end of each processing run.
 
+
+**Sources**
+
+* https://hadoopgig.blogspot.com/2015/08/incremental-updates-in-hive.html?_sm_au_=iVV77QMnNHts20WjJf17vK0T8QQJ4
