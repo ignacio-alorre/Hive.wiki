@@ -57,8 +57,90 @@ The above data is partitioned into two files using year:
 4, Prasanth, SC, 2013
 ```
 
-****
+Summary:<br>
+* In non-partitioned tables all queries have to scan all files in the directory.<br>
+* Partitions are actually horizontal slices of data that allow larger sets of data to be separated into more manageable chunks.<br>
+
+**<u>Dynamic and Statis Partitioning in Hive</u>**
+
+**Static Partitioning in Hive**
+
+In the static partitioning mode, you can insert or input the data files individually into a partition table. You can create new partitions as needed, and define the new partitions using the ADD PARTITION clause.
+
+While loading data, you need to specify which partition to store the data in. This means that with each load, you need to specify the partition column value. Optionally you can specify as well the directory location
+
+```SQL
+ALTER TABLE accounts 
+ADD PARTITION (accounts_date='2016-30-02')
+LOCATION '/accounts/y2016';
+```
+
+**Dynamic Partitioning in Hive**
+
+With dynamic partitioning in hive, partitions get created automatically at load times. New partitions can be created dynamically from existing data.
+
+Partitions are automatically created based on the value of the last column. If the partition does not already exist, it will be created. In case the partition exists, it will be overwritten by the OVERWRITE keyword as shown in the below example.
+
+```SQL
+INSERT OVERWRITE TABLE accounts_by_state
+PARTITION (state)
+SELECT cust_id, fname, lname, address, city
+FROM accounts;
+```
+
+As you see in the example, a partition is being overwritten. When you have a large amount of data stored in a table, then the dynamic partition is suitable.
+
+**Note:** By default, dynamic partitioning is disabled in HIVE to prevent accidental partition creation. Enable the following settings to use dynamic partitioning:
+
+```SQL
+SET hive.exec.dynamic.partition=true;
+SET hive.exec.dynamic.partition.mode=nonstrict;.
+```
+
+**Partitions Commands**
+
+* 1- ```SHOW``` the partitions of a partitioned table
+
+```SQL
+SHOW PARTITIONS account;
+```
+
+* 2- ```DROP``` a partition of a partitioned table
+
+```SQL
+ALTER TABLE accounts
+DROP PARTITION IF EXISTS (accounts date='2016-30-02');
+```
+
+* 3- ```REANMING``` a partition of a partitioned table
+
+```SQL
+ALTER TABLE employee PARTITION (year='1203')
+RENAME TO PARTITION (Yoj='1203'),
+```
+
+**When to use Partitioning?**
+
+* Reading the entire data set takes too long
+* Queries almost always filter on the partition columns
+* There are a reasonable number of different values for partition columns
+
+**When should you avoid partitioning?**
+
+* Avoid partition on columns that have too many unique rows
+* Be cautious while creating a dynamic partition as it can lead to a high number of partitions
+* Try to limit partition to less than 20K
+
+### 8- Bucketing in Hive
+
+It is recommended to segregate HIVE table data into multiple files only when there is a limited number of partitions. However, there may be instances where partitioning the tables results in a large number of partitions.
+
+This is where the concept of bucketing comes in. Bucketing is an optimization technique similar to partitioning. You can use bucketing if you need to run queries on columns that have huge data, which makes it difficult to create partitions. The Bucketing optimization technique in Hive can be shown in the following diagram:
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/bucketing.png" alt="bucketing" width="500"/>
+
 
 **Sources**
 
 * https://www.tutorialspoint.com/hive/hive_partitioning.htm
+* https://www.simplilearn.com/advanced-hive-concept-and-data-file-partitioning-tutorial
