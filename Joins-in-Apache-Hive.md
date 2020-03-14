@@ -176,3 +176,7 @@ customers.id    customers.name
 7    Sam
 9    Peter
 ```
+
+**Sources*
+
+* https://dzone.com/articles/how-to-perform-joins-in-apache-hive
