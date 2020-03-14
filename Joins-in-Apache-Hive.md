@@ -1,4 +1,4 @@
-## Examples
+## INPUT TABLES
 
 **<u>Table customers</u>**
 
@@ -44,7 +44,7 @@ select * from orders;
  110 2016-02-27 1 200
 ```
 
-### INNER JOIN
+## 1- INNER JOIN
 
 Selecting records that have matching values in both tables:
 
@@ -70,7 +70,7 @@ c.id c.name o.order_date o.amount
 
 We can some customers are not in the output like: George, Alex or Jenna, since there are not orders tagged to these customers.
 
-### LEFT JOIN (LEFT OUTER JOIN)
+## 2- LEFT JOIN (LEFT OUTER JOIN)
 
 Returns all the values from the left table, plus the matched values from the right table, or NULL in case of no matching join predicate.
 
@@ -100,7 +100,7 @@ c.id    c.name    o.order_date    o.amount
  9    Peter    2016-02-14    3005
 ```
 
-### RIGHT JOIN (RIGHT OUTER JOIN)
+## 3- RIGHT JOIN (RIGHT OUTER JOIN)
 
 Returns all the values from the right table, plus the matched values from the left table, or NULL in case of no matching join predicate
 
@@ -126,7 +126,7 @@ LEFT OUTER JOIN orders o ON (c.id = o.customer_id);
  1    John    2016-02-27    200
 ```
 
-### FULL JOIN (FULL OUTER JOIN)
+## 4- FULL JOIN (FULL OUTER JOIN)
 
 Selects all records that match **either** left or right table records
 
@@ -156,7 +156,7 @@ c.id c.name o.order_date o.amount
  9 Peter 2016-02-14 3005
 ```
 
-### LEFT SEMI JOIN
+## 5- LEFT SEMI JOIN
 
 Find all the customers where at least one order exist or find all customer who has placed an order. But return only information related to the customer, not to the order itself.
 
