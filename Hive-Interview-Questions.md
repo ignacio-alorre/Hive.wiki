@@ -167,7 +167,7 @@ Basic Hive has the following categories of built-in functions
 
 * **Conditional**: For conditional functions, use if, case, and coalesce.
 
-* **String*: For string files, use length, reverse, and so on.
+* **String**: For string files, use length, reverse, and so on.
 
 HiveQL functions
 
@@ -175,6 +175,35 @@ HiveQL functions
 * GROUP
 * SORT
 * JOIN
+
+### 10- What is the significance of the line?
+```
+set hive.mapred.mode = strict
+```
+
+It sets the mapreduce jobs to strict mode. By which the queries on partitioned tables can not run without a WHERE clause. This prevents very large job running for long time.
+
+### 11- How do you check if a particular partition exists?
+
+This can be done with following query
+
+```
+SHOW PARTITIONS table_name PARTITION(partitioned_column='partition_value')
+```
+
+### 12- Write a query to insert a new column(new_col INT) into a hive table(htab) at a position before an existing column(x_col)
+
+```SQL
+ALTER TABLE table_name
+CHANGE COLUMN new_col  INT
+BEFORE x_col
+```
+
+### 13- Does the archiving of Hive tables give any space saving in HDFS?
+
+No. It only reduces the number of files which becomes easier for namenode to manage.
+
+### 14- 
 
 **Sources**
 
