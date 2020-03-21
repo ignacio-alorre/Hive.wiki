@@ -203,9 +203,235 @@ BEFORE x_col
 
 No. It only reduces the number of files which becomes easier for namenode to manage.
 
-### 14- 
+........data-flair
+
+### 14- What is the difference between local and remote metastore
+
+**Local Metastore**
+
+The metastore service runs in the same JVM in which the Hive service is running and connects to a database running in a separate JVM. Either on the same machine or on a remote machine.
+
+**Remote MEtastore**
+
+In this configuration, the metastore service runs on its own separate JVM and not in the Hive service JVM
+
+### 15- Is it possible to change the default location of a managed table?
+
+Yes, by using the clause ```LOCATION hdfs_path``` we can change the default location of a managed table
+
+### Why do we perform partitioning in Hive?
+
+In a Hive table, Partitioning provides granularity. Hence, by scanning only relevant partitioned data instead of the whole dataset it reduces the query latency
+
+### What is dynamic partitioning and when is it used?  !!!Dont like the answer!!!
+
+Dynamic partitioning values for partition columns are known in the runtime. In other words, it is known during loading of the data into a Hive table. Usage:
+
+* While we Load data from an existing non-partitioned table, in order to improve the sampling. Thus it decreases the query latency.
+* While we do not know all the values of the partitions beforehand. Thus, finding these partition values manually from a huge dataset is a tedious task.
+
+### Why do we need buckets? !!!Dont like the answer!!!
+
+For performing bucketing to a partition there are two main reasons:
+
+* A map side join requires the data belonging to a unique join key to be present in the same partition
+* It allows us to decrease the query time. Also, makes the sampling process more efficient.
+
+### How Hive distributes the rows into buckets?
+
+By using the formula: ```hash_function (bucketing_column's value) modulo (num_of_buckets)``` Hive determines the bucket number for a row. Basically, hash_function depends on the column data type. Although, hash_function for integer data type will be: ```hash_function (int_type_column)= value of int_type_column```
+
+### How can you configure remote metastore mode in Hive?
+
+Basically, hive-site.xml file has to be configured with the below property, to configure metastore in Hive –
+hive.metastore.uris
+ ```thrift: //node1 (or IP Address):9083```
+Using IP address and port of the metastore host
+
+### How does data transfer happen from HDFS to Hive?
+
+Basically, the user need not LOAD DATA that moves the files to the /user/hive/warehouse/. But only if data is already present in HDFS. Hence, using the keyword external that creates the table definition in the hive metastore  the user just has to define the table.
+
+```
+CREATE EXTERNAL TABLE table_name (
+ id int,
+ myfields string
+)
+location ‘/my/location/in/hdfs’;
+```
+
+### What are the different components of a Hive architecture?
+
+There are several components of Hive Architecture:
+
+* **User Interface**: Basically, it calls the execute interface to the driver. Further, driver creates a session handle to the query. Then sends the query to the compiler to generate an execution plan for it.
+* **Metastore**: It is used to Send the metadata to the compiler. Basically, for the execution of the query on receiving the send MetaData request.
+* **Compiler**: It generates the execution plan. Especially, that is a DAG of stages where each stage is either a metadata operation, a map or reduce job or an operation on HDFS.
+* **Execute Engine**: Basically,  by managing the dependencies for submitting each of these stages to the relevant components we use Execute engine.
+
+### Features and Limitations of Hive.
+
+**Features of Hive**
+
+* The best feature is it offers data summarization, query, and analysis in much easier manner.
+* To process data without actually storing in HDFS, Hive supports external tables.
+* Moreover, it fits the low-level interface requirement of Hadoop perfectly.
+
+**Limitation of Hive**
+
+* We can not perform real-time queries with Hive.
+* for interactive data browsing Hive offers acceptable latency.
+* Hive is not the right choice for online transaction processing (It does not offer row-level updates).
+
+### What is SerDe in Apache Hive?  !!! Not a good answer!!!
+
+Basically, for Serializer/Deserializer, SerDe is an acronym. However, for the purpose of IO, Hive uses the Hive SerDe interface. Hence, it handles both serialization and deserialization in Hive. Also, interprets the results of serialization as individual fields for processing.
+
+### What do you mean by schema on reading? !! No answer
+
+### What is the significance of the line set hive.mapred.mode = strict;?
+
+It avoid that queries on partitioned tables could run without a WHERE clause. Hence, it prevents very large job running for a long time.
+
+### What are views in Hive?
+
+### How do you check if a particular partition exists?
+
+```SQL
+SHOW PARTITIONS table_name PARTITION(partitioned_column=’partition_value’)
+```
+
+### How to optimize Hive Performance?
+
+Some of the Optimize Hive Performance techniques are:
+
+* Tez-Execution Engine in Hive
+* Usage of Suitable File Format in Hive
+* Hive Partitioning
+* Bucketing in Hive
+* Vectorization In Hive
+* Cost-Based Optimization in Hive (CBO)
+* Hive Indexing
+
+### Can we change the data type of a column in a hive table? !!Not sure if also valid for external tables!!
+
+By using REPLACE column option we change the data type of a column in a hive table
+
+```SQL
+ALTER TABLE table_name REPLACE COLUMNS ……
+```
+
+### How to add the partition in existing table without the partition table? !!! Dont like the answer!!!
+
+??Basically, we cannot add/create the partition in the existing table, especially which was not partitioned while creation of the table.??
+
+Although, there is one possible way, using ```PARTITIONED BY``` clause. But the condition is if you had partitioned the existing table, then by using the ALTER TABLE command, you will be allowed to add the partition.
+So, here are the create and alter commands:
+
+CREATE TABLE tab02 (foo INT, bar STRING) PARTITIONED BY (mon STRING);
+ALTER TABLE tab02 ADD PARTITION (mon =’10’) location ‘/home/hdadmin/hive-0.13.1-cdh5.3.2/examples/files/kv5.txt’;
+
+### How Hive organize the data?
+
+Basically, there are 3 ways possible in which Hive organizes data. Such as:
+
+* Tables
+* Partitions
+* Buckets
+
+### Explain Clustering in Hive?
+
+Basically,  to decompose table data sets into more manageable parts is Clustering in Hive
+
+To be more specific, the table is divided into the number of partitions, and these partitions can be further subdivided into more manageable parts known as Buckets/Clusters.  In addition, “clustered by” clause is used to divide the table into buckets.
+
+### Hive Managed Tables vs Hive External Tables
+
+It is also known an internal table. When we create a table in Hive, it by default manages the data. This means that Hive moves the data into its warehouse directory.
+Usage:
+
+* We want Hive to completely manage the lifecycle of the data and table.
+* Data is temporary
+
+Hive External Tables-
+
+We can also create an external table. It tells Hive to refer to the data that is at an existing location outside the warehouse directory.
+Usage:
+
+* Data is used outside of Hive. For example, the data files are read and processed by an existing program that does not lock the files.
+* We are not creating a table based on the existing table.
+
+### Difference between order by and sort by in Hive?
+
+So, the difference is:
+
+**Sort by**
+
+```SQL
+SELECT  E.EMP_ID FROM Employee E SORT BY E.empid; 
+```
+
+* For final output, it may use multiple reducers.
+* Within a reducer only guarantees to order of rows.
+* It gives partially ordered result.
+
+**Order by**
+
+```SQL
+SELECT  E.EMP_ID FROM Employee E order BY E.empid; 
+```
+
+* To guarantee the total order in output Uses single reducer.
+* To minimize sort time LIMIT can be used.
+
+### Differences between Hive and Hbase !! No anwser
+
+### What is the importance of driver in Hive?
+
+Driver manages the life cycle of Hive QL Queries. It receives the queries from UI and fetches on JDBC interfaces to process the query. Also, it creates a separate section to handle the query.
+
+### Difference between Hive and Impala?
+
+**<u>Query Process</u>**
+
+* **Hive**: Hive query has the problem of a "cold start" ??
+* **Impala**: Impala always use daemons which are started at the boot time itself, which are always ready for executing the queries
+
+**<u>Intermediate Results</u>**
+
+* **Hive**: Hive materializes all intermediate results. Enabling better scalability and fault tolerance. However, that has an adverse effect on slowing down the data processing.
+
+* **Impala**: It’s streaming intermediate results between executors. Although, that trades off scalability as such.
+
+**<u>During the Runtime</u>**
+
+* **Hive**: At Compile time, Hive generates query expressions
+* **Impala**: During Runtime Impala generates code for "big loops" ??
+
+### What are types of Hive Built-In Functions?
+
+* Collection Functions
+* Hive Date Functions
+* Mathematical Functions
+* Conditional Functions
+* Hive String Functions
+
+### Types of Hive DDL Commands.
+
+Ans. However, there are several types of Hive DDL commands, we commonly use. such as:
+
+* Create Database Statement
+* Hive Show Database
+* Drop database
+* Creating Hive Tables
+* Browse the table
+* Altering and Dropping Tables
+* Hive Select Data from Table
+* Hive Load Data
+
 
 **Sources**
 
 * https://www.tutorialspoint.com/hive/hive_partitioning.htm
 * https://www.simplilearn.com/advanced-hive-concept-and-data-file-partitioning-tutorial
+* https://data-flair.training/blogs/apache-hive-interview-questions/
