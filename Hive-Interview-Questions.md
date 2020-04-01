@@ -6,9 +6,13 @@ No. It is not suitable for OLTP systems since it does not offer insert and updat
 
 All Big Data systems are OLAP.
 
-OLTP would be mostly RDBMS, like oracle, where you can query and update a column on the same operation.
+OLTP would be mostly RDBMS, like Oracle, where you can query and update a column on the same operation. 
 
 **Note** OLTP => Online Transaction Processing (OLTP). The term transaction denotes an atomic change of state.
+OLTP systems follow ACID principles:
+
+In database systems, ACID (Atomicity, Consistency, Isolation, Durability) refers to a standard set of properties that guarantee database transactions are processed reliably. ACID is especially concerned with how a database recovers from any failure that might occur while processing a transaction
+
 </details>
 
 ### 2- Where does the data of a Hive table gets stored?
