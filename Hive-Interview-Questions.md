@@ -1,8 +1,10 @@
-### 1- Is Hive suitable to be used for OLTP systems? Why?
+<details>
+<summary>### 1- Is Hive suitable to be used for OLTP systems? Why?</summary>
 
 No. It is not suitable for OLTP systems since it does not offer insert and update at the row level.
 
 **Note** OLTP => Online Transaction Processing (OLTP). The term transaction denotes an atomic change of state.
+</details>
 
 ### 2- Where does the data of a Hive table gets stored?
 
