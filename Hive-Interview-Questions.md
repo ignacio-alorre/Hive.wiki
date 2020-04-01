@@ -27,7 +27,7 @@ In a HDFS directory. The Hive table is stored by default only. Moreover, by spec
 Basically, to store the metadata information in the Hive we use Metastore.
 </details>
 
-### 4- Why dos Hive not store metadata information in HDFS?
+### 4- Why does Hive not store metadata information in HDFS?
 <details>
 <summary>Answer</summary>
 Using RDBMS instead of HDFS, Hive stores metadata information in the metastore. Basically, to achieve low latency we use RDBMS. Because HDFS read/write operations are time-consuming processes.
