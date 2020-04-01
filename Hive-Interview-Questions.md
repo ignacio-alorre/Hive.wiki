@@ -36,6 +36,7 @@ Using RDBMS instead of HDFS, Hive stores metadata information in the metastore. 
 ### 5- What is the difference between the external table and managed table?
 <details>
 <summary>Answer</summary>
+
 **Managed Table**: If you drop a managed table the metadata information along with the table data is deleted from the Hive warehouse directory.
 
 **External Table**: Hive just deletes the metadata information regarding the table, but the table data stored in HDFS remeinds untoched.
