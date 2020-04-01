@@ -4,6 +4,10 @@
 
 No. It is not suitable for OLTP systems since it does not offer insert and update at the row level.
 
+All Big Data systems are OLAP.
+
+OLTP would be mostly RDBMS, like oracle, where you can query and update a column on the same operation.
+
 **Note** OLTP => Online Transaction Processing (OLTP). The term transaction denotes an atomic change of state.
 </details>
 
