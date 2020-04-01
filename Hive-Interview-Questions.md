@@ -1,5 +1,6 @@
+### 1- Is Hive suitable to be used for OLTP systems? Why?
 <details>
-<summary>### 1- Is Hive suitable to be used for OLTP systems? Why?</summary>
+<summary>Answer</summary>
 
 No. It is not suitable for OLTP systems since it does not offer insert and update at the row level.
 
