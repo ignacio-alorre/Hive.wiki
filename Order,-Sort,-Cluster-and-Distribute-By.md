@@ -28,4 +28,61 @@ Hive supports **SORT BY** which **sorts** the data **per reducer**.
 
 ### Cluster By and Distribute By
 
-```Cluster By``` and ```Distribute By``` are used mainly with the [Transform/Map-Reduce Scripts](https://cwiki.apache.org/confluence/display/Hive/LanguageManual+Transform).
+```Cluster By``` and ```Distribute By``` are used mainly with the [Transform/Map-Reduce Scripts](https://cwiki.apache.org/confluence/display/Hive/LanguageManual+Transform). But, it is sometimes useful in SELECT statements if there is a need to partition and sort the output of a query for subsequent queries.
+
+```Cluster By``` is a short-cut for both, ```Distribute By``` and ```Sort By```. 
+
+Hive uses the columns in ```Distribute By``` to distribute the rows among reducers. All rows with the same ```Distribute``` By columns will go to the same reducer. However, ```Distribute By``` does not guarantee clustering or sorting properties on the distributed keys.
+
+For example: 
+
+**Input**:
+```
+x1
+x2
+x4
+x3
+x1
+```
+
+**Reducer 1** got:
+```
+x1
+x2
+x1
+```
+
+**Reducer 2** got:
+```
+x4
+x3
+```
+
+**Note** that all rows with the same key x1 is guaranteed to be distributed to the same reducer (reducer 1 in this case), but they are not guaranteed to be clustered in adjacent positions.
+
+**Reducer 1** got:
+```
+x1
+x1
+x2
+```
+
+**Reducer 2** got:
+```
+x4
+x3
+```
+
+Instead of specifying ```Cluster By```, the user can specify ```Distribute By``` and ```Sort By```, so the partition columns and sort columns can be different. The usual case is that the partition columns are a prefix of sort columns, but that is not required.
+
+```
+SELECT col1, col2 FROM t1 CLUSTER BY col1
+
+SELECT col1, col2 FROM t1 DISTRIBUTE BY col1 SORT BY col1 ASC, col2 DESC
+```
+
+
+**Sources**
+
+* https://cwiki.apache.org/confluence/display/Hive/LanguageManual+SortBy
+
