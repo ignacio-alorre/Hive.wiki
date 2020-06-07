@@ -12,9 +12,9 @@ CREATE EXTERNAL TABLE [IF NOT EXISTS] [db_name.] table_name
 [LOCATION hdfs_path];
 ```
 
-A more complete sample
+
 <details>
-  <summary>...</summary>
+  <summary>Complete template here...</summary>
   
 ```SQL
 CREATE [TEMPORARY] [EXTERNAL] TABLE [IF NOT EXISTS] [db_name.]table_name    -- (Note: TEMPORARY available in Hive 0.14.0 and later)
