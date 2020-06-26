@@ -105,7 +105,7 @@ where c.segment is null
 
 ### 7- Full Outer Join with Exclusion
 
-Only elements which are join key (```segment```) is present in just one of the tables
+Only elements which join key (```segment```) is present in just one of the tables
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/joins/j7.png" alt="j7" width="300"/>
 
