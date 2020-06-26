@@ -1,5 +1,7 @@
 ## Different types of Joins in HiveQL
 
+[Source Code](https://github.com/ignacio-alorre/Hive/blob/master/HiveJoins.hql)
+
 We start with the following two tables:
 
 **<u>Customers</u>**<br>
@@ -80,7 +82,7 @@ enriched with attributes from the left table. Where there is no match, missing v
 
 ```sql
 select c.*, o.discount from
-D_customer c join D_offers o
+D_customer c right outer join D_offers o
 on c.segment = o.segment
 ```
 
@@ -93,9 +95,10 @@ Returns those rows from the right table which join key (```segment```) is not pr
 <img src="/ignacio-alorre/Hive/blob/master/_Img/joins/j6.png" alt="j6" width="300"/>
 
 ```sql
-select c.*, o.discount from
-D_customer c join D_offers o
+select c.*, o.* from
+D_customer c right outer join D_offers o
 on c.segment = o.segment
+where c.segment is null
 ```
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/joins/join6.png" alt="join6" width="800"/>
