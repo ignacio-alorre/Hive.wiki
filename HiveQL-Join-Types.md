@@ -61,7 +61,7 @@ on c.segment = o.segment
 
 Returns those rows from the left table which join key (```segment```) is not present in the right table
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/joins/j3.png" alt="j3" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/joins/j4.png" alt="j4" width="300"/>
 
 ```sql
 select c.*, o.discount from
@@ -69,7 +69,7 @@ D_customer c join D_offers o
 on c.segment = o.segment
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/joins/join3.png" alt="join3" width="800"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/joins/join4.png" alt="join4" width="800"/>
 
 
 ### 5- Right Outer Join
