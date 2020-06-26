@@ -2,14 +2,14 @@
 
 We start with the following two tables:
 
-**<u>Customers</u>**
+**<u>Customers</u>**<br>
 <img src="/ignacio-alorre/Hive/blob/master/_Img/joins/cust.png" alt="cust" width="400"/>
 
 Note that this table have one record duplicated
 
 and
 
-**<u>Segments</u>**
+**<u>Segments</u>**<br>
 <img src="/ignacio-alorre/Hive/blob/master/_Img/joins/seg.png" alt="seg" width="400"/>
 
 ### Join
