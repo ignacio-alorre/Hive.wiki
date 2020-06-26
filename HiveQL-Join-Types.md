@@ -28,7 +28,7 @@ on c.segment = o.segment
 
 ### 2- Full Join
 
-Returns all the records from both tables. Where there is not a join attribute (```segment```) missing fields are filled as ```null```.
+Returns all the records from both tables. Those rows without a join key (```segment```) in both tables will fill missing fields with ```null```.
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/joins/j2.png" alt="j2" width="300"/>
 
