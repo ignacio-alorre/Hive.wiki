@@ -1,5 +1,7 @@
 ### Operations
 
+**Note**: Administrators must use a transaction manager that supports ACID and the ORC file format to use transactions. See Hive Transactions for information about configuring other properties related to use ACID-based transactions.
+
 * **INSERT**: Writes data to Apache Hive from values provided in SQL statements
 * **UPDATE**: Modifies values already written to Hive
 * **DELETE**: Deletes values already written to Hive
