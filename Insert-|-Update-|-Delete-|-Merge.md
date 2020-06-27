@@ -21,7 +21,7 @@ hive.exec.dynamic.partition.mode = nonstrict
 * In addition, the PARTITION clause must be included in the DML.
 
 **Syntax**
-```
+```sql
 INSERT INTO TABLE tablename [PARTITION (partcol1=val1, partcol2=val2 ...)] VALUES values_row [, values_row...]
 ```
 
