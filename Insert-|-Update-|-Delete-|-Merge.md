@@ -27,8 +27,13 @@ INSERT INTO TABLE tablename [PARTITION (partcol1=val1, partcol2=val2 ...)] VALUE
 
 **Examples**
 ```sql
-INSERT INTO TABLE students VALUES ('fred flintstone', 35, 1.28), ('barney rubble', 32, 2.32)
+INSERT INTO TABLE D_customer_new VALUES 
+(8, 'Helcur', 's3'), 
+(1, 'Abbel', 's3'),
+(2, 'Bernard', 's2'),
+(9, 'Jackeline', 's9')
 ```
+**Examples with partitions**
 
 ```sql
 INSERT INTO TABLE pageviews PARTITION (datestamp = '2014-09-23') VALUES ('jsmith', 'mail.com', 'sports.com'), ('jdoe', 'mail.com', null)
@@ -56,7 +61,7 @@ UPDATE tablename SET column = value [, column = value ...] [WHERE expression];
 
 **Example**
 ```sql
-UPDATE students SET name = null WHERE gpa <= 1.0; 
+UPDATE D_customer_new SET segment = 's7' WHERE segment = 's3';
 ```
 
 ### DELETE
@@ -74,7 +79,7 @@ DELETE FROM tablename [WHERE expression];
 **Example**
 
 ```sql
-DELETE FROM students WHERE gpa <= 1,0; 
+DELETE FROM D_customer_new WHERE segment = 's3';
 ```
 
 ### MERGE
@@ -84,11 +89,11 @@ DELETE FROM students WHERE gpa <= 1,0;
 **Example**
 
 ```sql
-merge into customer
-using ( select * from new_customer_stage) sub
-on sub.id = customer.id
-when matched then update set name = sub.name, state = sub.new_state
-when not matched then insert values (sub.id, sub.name, sub.state);
+MERGE INTO D_customer
+using ( select * from D_customer_new) updt
+on updt.id = D_customer.id
+when matched then update set name = updt.name, segment = sub.segment
+when not matched then insert values (updt.id, updt.name, updt.segment);
 ```
 
 
