@@ -8,8 +8,8 @@
 ACID is an acronym for four required traits of database transactions: atomicity, consistency, isolation and durability
 
 * **Atomicity**: An operation either succeeds completely or fails. It does not leave partial data
-* **Consistency**: Once an application performs an operation, the results of that operation are visitble to the application in every subsequent operation
-* **Isolation**: Operations by one user do not cause unexpected side efects for other users
+* **Consistency**: Once an application performs an operation, the results of that operation are visible to the application in every subsequent operation
+* **Isolation**: Operations by one user do not cause unexpected side effects for other users
 * **Durability**: Once an operation is complete. it is preserved in case of machine or system failure
 
 
