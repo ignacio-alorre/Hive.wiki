@@ -31,6 +31,7 @@ There are three optimized file formats for use in Hadoop clusters:
 * Support block compression and splittable
 * Support schema evolution (the use of JSON to describe the data, while using binary format to optimize storage size)
 * Stores the schema in the header of file so data is self-describing.
+* The use of indexes provide read performance??
 
 ### ORC
 
@@ -58,12 +59,22 @@ There are three optimized file formats for use in Hadoop clusters:
 
 ### What is Different
 
-**How they store the data**
+**<u>Read/Write Intensive vs Query Pattern</u>**<br>
+* Row-based data formats are overall better for storing write-intensive data because appending new records is easier. 
+* If only a small subset of columns will be queried frequently, columnar formats will be your good friends as only those needed columns will be accessed and transmitted (whereas row formats need to pull all the columns).
 
-* **ORC** and **Parquet**: Store data in columns-oriented. Are optimized for read-heavy analytical workloads
-* **Avro**: Stores data in row-based format. Are best for write-heavy transactional workloads
+**<u>Compression</u>**<br> 
+When you get huge amount of data (e.g. IoT data), you need good compression. Columnar formats are better than row-based formats in terms of compression because storing the same type of values together allows more efficient compression. To be specific, a different and more efficient encoding is utilized for each column. That’s also why columnar formats are good for sparse datasets! ORC has the best compression rate of all three, thanks to its stripes.
 
-The reason why column-oriented format is good for analytical workloads is that in the query you need to analyze you are only select from a table 3 out of 100 columns, then you will not need to touch the data in the other  97 columns. If you were row by row, you will need to do the operation on all the rows of the entire dataset.
+**<u>Schema Evolution</u>**<br> 
+One challenge of handling big data is the frequent changing of data schema: e.g. adding/dropping columns and changing columns names. If your data schema changes a lot and you need high compatibility for your old/new applications, Avro is here for you. Plus, Avro’s data schema is in JSON and Avro is able to keep data compact even when many different schemas exist. Among the two columnar formats, ORC offers better schema evolution than Parquet.
+
+**<u>Nested Columns</u>**<br>
+If you have a lot of complex nested columns in your dataset and often only query a subset of the subcolumns, Parquet would be a good choice. Parquet is implemented using the record shredding and assembly algorithm described in the Dremel paper, which allows you to access and retrieve subcolumns without pulling the rest of the nested column.
+
+**<u>Platform Support</u>** 
+You should consider as well the platform/framework you are using when choosing a data format, as data formats perform differently depending on where they are used. ORC works best with Hive (since it is made for Hive). Spark provides great support for processing Parquet formats. Avro is often a good choice for Kafka.
+
 
 However, if your use case is more in the line of retrieving all rows from the table, like to display all available products, that would be a SQL row-based query, and row based format will be more efficient.
 
@@ -71,14 +82,11 @@ Because of the way the data is optimized for fast retrieval column-based stores 
 
 Another aspect to consider is support for schema evolution, or the ability for the file structure to change over time. Among the two columnar formats, ORC offers better schema evolution. However Avro offers superior schema evolution thanks to its innovative use of JSON to descrbe the data, while using binary format to optimize storage size.
 
-### Matching Use Cases
 
-As a first approach:
+### Summary
 
 * **row-based**: If data is wide (it has a large number of attributes) and is write-heavy
 * **column-based**: If data is narrow (has a small number of attributes) and is read-heavy
-
-Sometimes Hadoop users may be committed to a column-based format (ORC or Parquet) but as they start getting into a project, the I/O pattern starts to shift towards a more write-heavy presence. In that case, it might be better to switch over to doing row-based storage (Avro) but add indexes that provide better read performance.
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/misc/formats.png" alt="formats" width="700"/>
 
@@ -86,6 +94,7 @@ Sometimes Hadoop users may be committed to a column-based format (ORC or Parquet
 
 * https://www.nexla.com/resource/introduction-big-data-formats-understanding-avro-parquet-orc/
 * https://medium.com/@oswin.rh/parquet-avro-or-orc-47b4802b4bcb
+* https://towardsdatascience.com/demystify-hadoop-data-formats-avro-orc-and-parquet-e428709cf3bb
 * https://cwiki.apache.org/confluence/display/Hive/LanguageManual+ORC
 * http://parquet.apache.org/
 * https://avro.apache.org/
