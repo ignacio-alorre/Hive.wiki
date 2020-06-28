@@ -1,9 +1,9 @@
 Usually Big Data Pipelines receive data in human readable format like JSON, XML and CSV. But storing data in those Raw formats is terribly inefficient/ Plus, those file formats cannot be stored in a parallel manner.
 
 There are three optimized file formats for use in Hadoop clusters:
-* Optimized Row Columnar (ORC)
 * Avro 
 * Parquet
+* Optimized Row Columnar (ORC)
 
 ## Overview of the three formats
 
