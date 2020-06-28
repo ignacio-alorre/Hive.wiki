@@ -37,7 +37,7 @@ As a first approach:
 
 Sometimes Hadoop users may be committed to a column-based format (ORC or Parquet) but as they start getting into a project, the I/O pattern starts to shift towards a more write-heavy presence. In that case, it might be better to switch over to doing row-based storage (Avro) but add indexes that provide better read performance.
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/fomats.png" alt="fomats" width="700"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/formats.png" alt="formats" width="700"/>
 
 
 
