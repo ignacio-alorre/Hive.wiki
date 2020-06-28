@@ -1,6 +1,6 @@
 ### Operations
 
-**Note**: Administrators must use a transaction manager that supports ACID and the ORC file format to use transactions. See Hive Transactions for information about configuring other properties related to use ACID-based transactions.
+**Note**: Administrators must use a transaction manager that supports ACID and the ORC file format to use transactions. See Hive Transactions for information about configuring other properties related to use ACID-based transactions. Here how to [Create Hive ACID Transaction Table](https://docs.cloudera.com/HDPDocuments/HDP2/HDP-2.6.2/bk_data-access/content/creating-hive-acid-transaction-tables.html)
 
 * **INSERT**: Writes data to Apache Hive from values provided in SQL statements
 * **UPDATE**: Modifies values already written to Hive
