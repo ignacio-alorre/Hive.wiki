@@ -5,13 +5,59 @@ There are three optimized file formats for use in Hadoop clusters:
 * Avro 
 * Parquet
 
+## Overview of the three formats
+
+### Parquet
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/parquet.png" alt="parquet" width="500"/>
+
+**<u>Features</u>**
+
+* Column-oriented (store data in columns): column-oriented data stores are optimized for read-heavy analytical workloads
+* High compression rates (up to 75% with Snappy compression)
+* Only required columns would be fetched/read (reducing the disk I/O)
+* Can be read and write using Avro API and Avro Schema
+* Support predicate pushdown (reducing disk I/O cost)
+
+**<u>Avro</u>**
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/avro.png" alt="avro" width="500"/>
+
+**<u>Features</u>**
+
+* Row-based (store data in rows): row-based databases are best for write-heavy transactional workloads
+* Support serialization
+* Fast binary format
+* Support block compression and splittable
+* Support schema evolution (the use of JSON to describe the data, while using binary format to optimize storage size)
+* Stores the schema in the header of file so data is self-describing.
+
+## Similarities and Differences
+
 ### What is Common
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/avro.png" alt="avro" width="500"/>
+
+**<u>Features</u>**
 
 * The three formats are optimized for storage on Hadoop and provide some degree of compression. 
 * Are machine-readable binary formats, which is to say that the files look like gibberish to humans
 * Files stored in these formats can be split across multiple disks, which lends themselves to scalability and parallel processing. You cannot split JSON and XML files, and that limits their scalability and parallelism.
 * All three formats carry the data schema in the files themselves, which is to say they’re self-described. You can take an ORC, Parquet, or Avro file from one cluster and load it on a completely different machine, and the machine will know what the data is and be able to process it.
 * Are on-the-wire formats, which means you can use them to pass data between nodes in your Hadoop cluster.
+
+### ORC
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/orc.png" alt="orc" width="500"/>
+
+**<u>Features</u>**
+
+* Column-oriented (store data in columns): column-oriented data stores are optimized for read-heavy analytical workloads
+* High compression rates (ZLIB)
+* Hive type support (datetime, decimal, and the complex types like struct, list, map, and union)
+* Metadata stored using Protocol Buffers, which allows addition and removal of fields
+* Compatible on HiveQL
+* Support serialization
 
 ### What is Different
 
@@ -39,7 +85,10 @@ Sometimes Hadoop users may be committed to a column-based format (ORC or Parquet
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/misc/formats.png" alt="formats" width="700"/>
 
+**Sources**
 
+* https://www.nexla.com/resource/introduction-big-data-formats-understanding-avro-parquet-orc/
+* https://medium.com/@oswin.rh/parquet-avro-or-orc-47b4802b4bcb
 
 
 
