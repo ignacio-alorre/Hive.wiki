@@ -1,3 +1,22 @@
+### Possible Optimization Techniques
+
+1. Execution Engine
+2. Usage of Suitable File format
+3. Partitioning
+4. Bucketing
+5. Use of Indexing
+Enable Compression in Hive
+Optimize Joins
+Avoid Global Sorting in Hive
+Optimize LIMIT operator
+Enable Parallel Execution
+Enable Map-Reduce Strict Mode
+Single Reduce for Multi GROUP BY
+Controls Parallel Reduce Tasks
+Enable Vectorization
+Enable Cost Based Optimization
+
+
 ### Execution Engine
 
 Using your execution engine as ```tez``` will increase the performance of your hive query. Tez is a new application framework built on Hadoop Yarn, which can execute complex-directed acyclic graphs of general data processing tasks. In many ways, it can be considered to be a much more flexible and powerful successor of the map-reduce framework.
@@ -23,28 +42,6 @@ When any user wants data contained within a table to be split across multiple se
 
 Sometimes partitioning is not enough, and one partition remains huge and expensive to handle. To overcome this problem, bucketing allows us to divide table data sets into more manageable parts. The Bucketing concept is based on Hash function, which depends on the type of the bucketing column.
 
-### Use of vectorization
-
-Vectorized query execution improves performance of operations like scans, aggregations, filters and joins, by performing them in batches of 1024 rows at once instead of single row each time. This feature significantly improves query execution time, and is easily enabled with two parameters
-
-```
-set hive.vectorized.execution = ture
-set hive.vectorized.execution.enabled = true
-```
-### Cost based optimization
-
-Hive optimizes each query’s logical and physical execution plan before submitting for final execution. These optimizations are not based on the cost of the query
-
-A recent addition to Hive, CBO, performs further optimizations based on query cost, resulting in potentially different decisions: how to order joins, which type of join to perform, degree of parallelism and others. To use CBO, set the following parameters at the beginning of your query:
-
-```
-set hive.cbo.enable=true;
-set hive.compute.query.using.stats=true;
-set hive.stats.fetch.column.stats=true;
-set hive.stats.fetch.partition.stats=true;
-```
-
-Then, prepare the data for CBO by running Hive’s “analyze” command to collect various statistics on the tables for which we want to use CBO.
 
 ### Use of Indexing
 
@@ -84,7 +81,6 @@ set hive.auto.convert.join=true
 set hive.auto.convert.join.noconditionaltask=true
 set hive.auto.convert.join.noconditionaltask.size=10000000
 ```
-
 
 hive-site.xml<br>
 ```xml
@@ -127,43 +123,6 @@ hive-site.xml<br>
 We can enable optimization of skew joins, i.e. imbalanced joins by setting ```hive.optimize.skewjoin``` property to true. Below are the list of properties that can be fine tuned to better optimize the skew joins in hive-site.xml.
 
 ```xml
-
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
-37
- 
   <property>
     <name>hive.optimize.skewjoin</name>
     <value>true</value>
@@ -219,6 +178,216 @@ If tables are bucketed by a particular column and these tables are being used in
   </property>
 ```
 
+### Avoid Global Sorting in Hive
+
+Global Sorting can be achieved in Hive with ```ORDER BY``` clause, but this comes with a drawback. ```ORDER BY``` produces a result by setting the number of reducers to one, making it very inefficient for large datasets.
+
+When a globally sorted results is not required, then we can use ```SORT BY``` clause. ```SORT BY``` produces a sorted file per reducer.
+
+If we need to control which reducer a particular row goes to, we can use ```DISTRIBUTE BY``` clause, for example:
+
+```sql
+SELECT id, name, salary, dept FROM employee
+DISTRIBUTE BY dept
+SORT BY id ASC, name DESC;
+```
+
+Now each ```dept``` will be processed separately by a reducer and records will be sorted by ```id``` and ```name``` fields within each ```dept``` separately
+
+### Optimize LIMIT operator
+
+By default LIMIT operator still executes the entire query, then only returns a limited results. Because this behavior is generally wasteful, it can be avoided by setting below properties
+
+```xml
+<property>
+    <name>hive.limit.optimize.enable</name>
+    <value>true</value>
+    <description>Whether to enable to optimization to trying a smaller subset of data for simple LIMIT first.</description>
+  </property>
+  <property>
+    <name>hive.limit.row.max.size</name>
+    <value>100000</value>
+    <description>When trying a smaller subset of data for simple LIMIT, how much size we need to guarantee each row to have at least.</description>
+  </property>
+  <property>
+    <name>hive.limit.optimize.limit.file</name>
+    <value>10</value>
+    <description>When trying a smaller subset of data for simple LIMIT, maximum number of files we can sample.</description>
+  </property>
+  <property>
+    <name>hive.limit.optimize.fetch.max</name>
+    <value>50000</value>
+    <description>
+      Maximum number of rows allowed for a smaller subset of data for simple LIMIT, if it is a fetch query. 
+      Insert queries are not restricted by this limit.
+    </description>
+  </property>
+```
+
+### Enable Parallel Execution
+
+Hive converts a query into one or more stages. Stages could be: MapReduce stage, Sampling stage, a Merge stage, a Limit stage. By default, Hive executes these stages one at a time. A particular job may consist of some stages that are not dependent on each other and could be executed in parallel. Allowing the overall job to complete quicker. Parallel execution can be enabled by setting below properties.
+
+```xml
+  <property>
+    <name>hive.exec.parallel</name>
+    <value>true</value>
+    <description>Whether to execute jobs in parallel</description>
+  </property>
+  <property>
+    <name>hive.exec.parallel.thread.number</name>
+    <value>8</value>
+    <description>How many jobs at most can be executed in parallel</description>
+  </property>
+```
+
+### Enable Map-Reduce Strict Mode
+
+We can enable mapreduce stric mode by setting below property to strict
+
+```xml
+<property>  
+  <name>hive.mapred.mode</name>
+  <value>nonstrict</value>
+  <description> 
+      The mode in which the Hive operations are being performed. 
+      In strict mode, some risky queries are not allowed to run. They include:
+        Cartesian Product.
+        No partition being picked up for a query.
+        Comparing bigints and strings.
+        Comparing bigints and doubles.
+        Orderby without limit.
+   </description>
+</property>   
+```
+
+### Single Reduce for Multi GROUP BY
+
+By enabling single reducer task for multi group by operations, we can combine multiple GROUP BY operations in a query into a single MapReduce job.
+
+```xml
+<property>
+    <name>hive.multigroupby.singlereducer</name>
+    <value>true</value>
+    <description>
+      Whether to optimize multi group by query to generate single M/R  job plan. If the multi group by query has 
+      common group by keys, it will be optimized to generate single M/R job.
+    </description>
+</property>
+```
+
+### Controls Parallel Reduce Tasks
+
+We can control the number of parallel reduce tasks that can be run for a given hive query with below properties
+
+```xml
+  <property>
+    <name>hive.exec.reducers.bytes.per.reducer</name>
+    <value>256000000</value>
+    <description>size per reducer.The default is 256Mb, i.e if the input size is 1G, it will use 4 reducers.</description>
+  </property>
+  <property>
+    <name>hive.exec.reducers.max</name>
+    <value>1009</value>
+    <description>
+      max number of reducers will be used. If the one specified in the configuration parameter mapred.reduce.tasks is
+      negative, Hive will use this one as the max number of reducers when automatically determine number of reducers.
+    </description>
+  </property>
+```
+
+We can also set the parallel reduce tasks to a fixed value with below property.
+
+```
+set mapred.reduce.tasks=32;
+```
+
+### Enable Vectorization
+
+By vectorized query execution, we can improve performance of operations like 'scans', 'aggregations', 'filters' and 'joins', by performing them in batches of 1024 rows at once instead of single row each time. We can enable vectorized query execution by setting below three properties:
+
+```
+set hive.vectorized.execution.enabled = true;
+set hive.vectorized.execution.reduce.enabled = true;
+set hive.vectorized.execution.reduce.groupby.enabled = true;
+```
+
+### Enable Cost Based Optimization
+
+Recent Hive releases provided the feature of cost based optimization, one can achieve further optimizations based on query cost, resulting in potentially different decisions: how to order joins, which type of join to perform, degree of parallelism and others. Hive optimizes each query’s logical and physical execution plan before submitting for final execution. These optimizations are not based on the cost of the query
+
+Cost based optimization can be enabled by setting below properties in hive-site.xml file.
+
+```
+set hive.cbo.enable=true;
+set hive.compute.query.using.stats=true;
+set hive.stats.fetch.column.stats=true;
+set hive.stats.fetch.partition.stats=true;
+```
+
+Or in hive-site.xml
+
+```xml
+<property>
+    <name>hive.cbo.enable</name>
+    <value>true</value>
+    <description>Flag to control enabling Cost Based Optimizations using Calcite framework.</description>
+  </property>
+  <property>
+    <name>hive.compute.query.using.stats</name>
+    <value>true</value>
+    <description>
+      When set to true Hive will answer a few queries like count(1) purely using stats
+      stored in metastore. For basic stats collection turn on the config hive.stats.autogather to true.
+      For more advanced stats collection need to run analyze table queries.
+    </description>
+  </property>
+  <property>
+    <name>hive.stats.fetch.partition.stats</name>
+    <value>true</value>
+    <description>
+      Annotation of operator tree with statistics information requires partition level basic
+      statistics like number of rows, data size and file size. Partition statistics are fetched from
+      metastore. Fetching partition statistics for each needed partition can be expensive when the
+      number of partitions is high. This flag can be used to disable fetching of partition statistics
+      from metastore. When this flag is disabled, Hive will make calls to filesystem to get file sizes
+      and will estimate the number of rows from row schema.
+    </description>
+  </property>
+  <property>
+    <name>hive.stats.fetch.column.stats</name>
+    <value>true</value>
+    <description>
+      Annotation of operator tree with statistics information requires column statistics.
+      Column statistics are fetched from metastore. Fetching column statistics for each needed column
+      can be expensive when the number of columns is high. This flag can be used to disable fetching
+      of column statistics from metastore.
+    </description>
+  </property>
+  <property>
+    <name>hive.stats.autogather</name>
+    <value>true</value>
+    <description>A flag to gather statistics automatically during the INSERT OVERWRITE command.</description>
+  </property>
+  <property>
+    <name>hive.stats.dbclass</name>
+    <value>fs</value>
+    <description>
+      Expects one of the pattern in [jdbc(:.*), hbase, counter, custom, fs].
+      The storage that stores temporary Hive statistics. In filesystem based statistics collection ('fs'), 
+      each task writes statistics it has collected in a file on the filesystem, which will be aggregated 
+      after the job has finished. Supported values are fs (filesystem), jdbc:database (where database 
+      can be derby, mysql, etc.), hbase, counter, and custom as defined in StatsSetupConst.java.
+    </description>
+  </property>
+```
+
+Then gather basic statistics about all columns in an employee table with below command in hive shell.
+
+```
+ANALYZE TABLE employee COMPUTE STATISTICS FOR COLUMNS;
+ANALYZE TABLE employee COMPUTE STATISTICS FOR COLUMNS id, dept;
+```
 
 
 
