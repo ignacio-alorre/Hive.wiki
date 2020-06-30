@@ -39,26 +39,28 @@ LIMIT 2
 
 Summarising the output of this query:
 
+```SQL
 STAGE PLANS:
   Stage: Stage-1
     Map Reduce
       Map Operator Tree:     
-        **filterExpr**: segment is not null (type: boolean)     **WHERE**
+        filterExpr: segment is not null (type: boolean)         [WHERE segment IS NOT null]
         Select Operator     
-          expressions: id (type: int), name (type: string)      **SELECT** 
+          expressions: id (type: int), name (type: string)      [SELECT id, name] !! No DISTINCT or COLLECT here still
       Reduce Operator Tree:
-        Group By Operator
-          aggregations: collect(DISTINCT KEY._col1:0._col0)
+        Group By Operator                                       [GROUP BY id] 
+          aggregations: collect(DISTINCT KEY._col1:0._col0)     [COLLECT DISTINCT name]
   Stage: Stage-2
     Map Reduce
       Map Operator Tree:
-        sort order: +
+        sort order: +                                           [SORT]
       Reduce Operator Tree:
         Select Operator    
-          Limit: 2
+          Limit: 2                                              [LIMIT]
   Stage: Stage-0
     Fetch Operator
       limit: 2
+```sql
 
 The output of this query is:
 
