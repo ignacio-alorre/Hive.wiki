@@ -15,7 +15,7 @@
 * **13. Controls Parallel Reduce Tasks**
 * **14. Enable Vectorization**
 * **15. Enable Cost Based Optimization**
-
+* **Extra. Tuning up Hive Performance from an Administrative level**
 
 ### 1. Execution Engine
 
@@ -444,8 +444,8 @@ While using the aggregate functions in HIVE(like AVG, SUM, MAX, and etc), someti
 Consider Using functions like STREAMABLE wherever it is applicable.
  
 
+### Extra. Tuning up Hive Performance from an Administrative level
 
-Tuning up Hive Performance from an Administrative level:<br>
 https://docs.cloudera.com/HDPDocuments/HDP3/HDP-3.1.0/performance-tuning/hive_performance_tuning.pdf
 
 **Sources**
