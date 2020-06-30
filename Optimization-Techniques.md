@@ -76,7 +76,7 @@ Also with ```hive.auto.convert.join.noconditionaltask```. When 3 or more tables 
 * A left-outer join are converted to a map join only if the right table that is to the right side of the join conditions, is lesser than 25 MB in size.
 * Similarly, a right-outer join is converted to a map join only if the left table size is lesser than 25 MB.
 
-To enable the Auto Map-Join feature we have to option:
+**Enabling the Auto Map-Join feature [2 Options]**
 
 Setting flags<br>
 ```
