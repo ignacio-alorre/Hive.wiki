@@ -62,7 +62,7 @@ STAGE PLANS:
       limit: 2
 ```
 
-The output of this query is:
+The full output of this query is:
 
 ```
 STAGE DEPENDENCIES:
