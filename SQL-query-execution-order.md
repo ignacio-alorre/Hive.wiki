@@ -37,6 +37,29 @@ ORDER BY id
 LIMIT 2
 ```
 
+Summarising the output of this query:
+
+STAGE PLANS:
+  Stage: Stage-1
+    Map Reduce
+      Map Operator Tree:     
+        **filterExpr**: segment is not null (type: boolean)     **WHERE**
+        Select Operator     
+          expressions: id (type: int), name (type: string)      **SELECT** 
+      Reduce Operator Tree:
+        Group By Operator
+          aggregations: collect(DISTINCT KEY._col1:0._col0)
+  Stage: Stage-2
+    Map Reduce
+      Map Operator Tree:
+        sort order: +
+      Reduce Operator Tree:
+        Select Operator    
+          Limit: 2
+  Stage: Stage-0
+    Fetch Operator
+      limit: 2
+
 The output of this query is:
 
 ```
