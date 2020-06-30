@@ -122,6 +122,102 @@ hive-site.xml<br>
   </property>
 ```
 
+**<u>Skew Joins</u>**
+
+We can enable optimization of skew joins, i.e. imbalanced joins by setting ```hive.optimize.skewjoin``` property to true. Below are the list of properties that can be fine tuned to better optimize the skew joins in hive-site.xml.
+
+```xml
+
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+ 
+  <property>
+    <name>hive.optimize.skewjoin</name>
+    <value>true</value>
+    <description>
+      Whether to enable skew join optimization. 
+      The algorithm is as follows: At runtime, detect the keys with a large skew. Instead of
+      processing those keys, store them temporarily in an HDFS directory. In a follow-up map-reduce
+      job, process those skewed keys. The same key need not be skewed for all the tables, and so,
+      the follow-up map-reduce job (for the skewed keys) would be much faster, since it would be a
+      map-join.
+    </description>
+  </property>
+  <property>
+    <name>hive.skewjoin.key</name>
+    <value>100000</value>
+    <description>
+      Determine if we get a skew key in join. If we see more than the specified number of rows with the same key in join operator,
+      we think the key as a skew join key. 
+    </description>
+  </property>
+  <property>
+    <name>hive.skewjoin.mapjoin.map.tasks</name>
+    <value>10000</value>
+    <description>
+      Determine the number of map task used in the follow up map join job for a skew join.
+      It should be used together with hive.skewjoin.mapjoin.min.split to perform a fine grained control.
+    </description>
+  </property>
+  <property>
+    <name>hive.skewjoin.mapjoin.min.split</name>
+    <value>33554432</value>
+    <description>
+      Determine the number of map task at most used in the follow up map join job for a skew join by specifying 
+      the minimum split size. It should be used together with hive.skewjoin.mapjoin.map.tasks to perform a fine grained control.
+    </description>
+  </property>
+```
+
+**<u>Enable Bucketed Map joins</u>**
+
+If tables are bucketed by a particular column and these tables are being used in joins then we can enable bucketed map join to improve the performance
+
+```xml
+  <property>
+    <name>hive.optimize.bucketmapjoin</name>
+    <value>true</value>
+    <description>Whether to try bucket mapjoin</description>
+  </property>
+  <property>
+    <name>hive.optimize.bucketmapjoin.sortedmerge</name>
+    <value>true</value>
+    <description>Whether to try sorted bucket merge map join</description>
+  </property>
+```
 
 
 
