@@ -64,10 +64,29 @@ Read more about it here: http://hadooptutorial.info/enable-compression-in-hive
 
 ### Optimize Joins
 
-Auto Map-Join is a very useful feature when joining a big table with a small table. if we enable this feature, the small table will be saved in the local cache on each node, and then joined with the big table in the Map phase. Enabling Auto Map Join provides two advantages. First, loading a small table into cache will save read time on each data node. Second, it avoids skew joins in the Hive query, since the join operation has been already done in the Map phase for each block of data.
+**<u>Auto Map Joins</u>**
 
-To enable the Auto Map-Join feature, we need to set below properties
+Auto Map-Join is a very useful feature when joining a big table with a small table (By default ```hive.mapjoin.smalltable.filesize``` value is 25MB). if we enable this feature, the small table will be saved in the local cache on each node, and then joined with the big table in the Map phase. Enabling Auto Map Join provides two advantages. First, loading a small table into cache will save read time on each data node. Second, it avoids skew joins in the Hive query, since the join operation has been already done in the Map phase for each block of data.
 
+Also with ```hive.auto.convert.join.noconditionaltask```. When 3 or more tables are involved in the join condition, using ```hive.auto.convert.join``` hive generates three or more map-side joins with an assumption that all tables are of smaller size. Using ```hive.auto.convert.join.noconditionaltask```, you can combine three or more map-side joins into a single map-side join if size of n-1 table is less than 10 MB. (This rule is defined by ```hive.auto.convert.join.noconditionaltask.size```)
+
+**Outer joins are not always converted to map joins**
+
+* Full outer joins are never converted to map-side joins
+* A left-outer join are converted to a map join only if the right table that is to the right side of the join conditions, is lesser than 25 MB in size.
+* Similarly, a right-outer join is converted to a map join only if the left table size is lesser than 25 MB.
+
+To enable the Auto Map-Join feature we have to option:
+
+Setting flags<br>
+```
+set hive.auto.convert.join=true
+set hive.auto.convert.join.noconditionaltask=true
+set hive.auto.convert.join.noconditionaltask.size=10000000
+```
+
+
+hive-site.xml<br>
 ```xml
   <property>
     <name>hive.auto.convert.join</name>
@@ -107,9 +126,10 @@ To enable the Auto Map-Join feature, we need to set below properties
 
 
 
-Tuning up Hive Performance from an Administrative level:
+Tuning up Hive Performance from an Administrative level:<br>
 https://docs.cloudera.com/HDPDocuments/HDP3/HDP-3.1.0/performance-tuning/hive_performance_tuning.pdf
 
 **Sources**
 * https://acadgild.com/blog/hive-optimization-techniques-with-examples
 * http://hadooptutorial.info/hive-performance-tuning/
+* https://docs.qubole.com/en/latest/user-guide/engines/hive/hive-mapjoin-options.html
