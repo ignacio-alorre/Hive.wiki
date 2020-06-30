@@ -52,11 +52,11 @@ STAGE PLANS:
           aggregations: collect(DISTINCT KEY._col1:0._col0)     [COLLECT DISTINCT name]
   Stage: Stage-2
     Map Reduce
-      Map Operator Tree:
-        sort order: +                                           [SORT]
+      Map Operator Tree: col0
+        sort order: +                                           [SORT BY id]
       Reduce Operator Tree:
         Select Operator    
-          Limit: 2                                              [LIMIT]
+          Limit: 2                                              [LIMIT 2]
   Stage: Stage-0
     Fetch Operator
       limit: 2
