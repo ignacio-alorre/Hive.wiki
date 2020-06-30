@@ -1,20 +1,20 @@
 ### Possible Optimization Techniques
 
-1. Execution Engine
-2. Usage of Suitable File format
-3. Partitioning
-4. Bucketing
-5. Use of Indexing
-Enable Compression in Hive
-Optimize Joins
-Avoid Global Sorting in Hive
-Optimize LIMIT operator
-Enable Parallel Execution
-Enable Map-Reduce Strict Mode
-Single Reduce for Multi GROUP BY
-Controls Parallel Reduce Tasks
-Enable Vectorization
-Enable Cost Based Optimization
+* **1. Execution Engine**
+* **2. Usage of Suitable File format**
+* **3. Partitioning**
+* **4. Bucketing**
+* **5. Use of Indexing**
+* **6. Enable Compression in Hive**
+* **7. Optimize Joins**
+* **8. Avoid Global Sorting in Hive**
+* **9. Optimize LIMIT operator**
+* **10. Enable Parallel Execution**
+* **11. Enable Map.Reduce Strict Mode**
+* **12. Single Reduce for Multi GROUP BY**
+* **13. Controls Parallel Reduce Tasks**
+* **14. Enable Vectorization**
+* **15. Enable Cost Based Optimization**
 
 
 ### Execution Engine
