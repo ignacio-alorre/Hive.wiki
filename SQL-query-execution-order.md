@@ -60,7 +60,7 @@ STAGE PLANS:
   Stage: Stage-0
     Fetch Operator
       limit: 2
-```sql
+```
 
 The output of this query is:
 
