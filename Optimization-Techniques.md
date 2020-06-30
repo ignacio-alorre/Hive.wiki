@@ -17,7 +17,7 @@
 * **15. Enable Cost Based Optimization**
 
 
-### Execution Engine
+### 1. Execution Engine
 
 Using your execution engine as ```tez``` will increase the performance of your hive query. Tez is a new application framework built on Hadoop Yarn, which can execute complex-directed acyclic graphs of general data processing tasks. In many ways, it can be considered to be a much more flexible and powerful successor of the map-reduce framework.
 
@@ -25,25 +25,25 @@ Tez provides developers an API framework to write native YARN applications on Ha
 
 [More About Tez](https://acadgild.com/blog/integrating-apache-tez-with-hadoop)
 
-### Usage of Suitable File format
+### 2. Usage of Suitable File format
 
 ORC file format is best suitable for increasing your query performance. It can store data in a more optimized way than other file formats. ORC reduces the size of the original data up to 75%. As a result the speed of data processing also increases. 
 
 An ORC file contains rows in groups called as Stripes along with a file footer. ORC format improves the performance when Hive is processing the data.
 
-### Partitioning
+### 3. Partitioning
 
 Without partitioning Hive reads all the data in the directory and applies the query logic on it, which can be slow and expensive. However, very often users just need to query a subset of the entire directory, for example rows from a particular department/country or from a particular date. To speed up this sort of queries Hive offers partitions.
 
 **When to use Hive Partitioning:**
 When any user wants data contained within a table to be split across multiple sections in hive table. The entries for the various columns of dataset are segregated and stored in their respective partition. When query those datasets, only the required partitions of the table will be retrieved, reducing the execution time.
 
-### Bucketing
+### 4. Bucketing
 
 Sometimes partitioning is not enough, and one partition remains huge and expensive to handle. To overcome this problem, bucketing allows us to divide table data sets into more manageable parts. The Bucketing concept is based on Hash function, which depends on the type of the bucketing column.
 
 
-### Use of Indexing
+### 5. Use of Indexing
 
 Indexing will create a separate table called ```index table``` which acts as a reference for the original one.
 
@@ -53,13 +53,11 @@ The major advantage, when we perform a query on a table that has an index, there
 
 So if we maintain indexes, it will be easier for Hive query to look into the indexes first and then perform the needed operations within less amount of time.
 
-======
-
-### Enable Compression in Hive
+### 6. Enable Compression in Hive
 
 Read more about it here: http://hadooptutorial.info/enable-compression-in-hive
 
-### Optimize Joins
+### 7. Optimize Joins
 
 **<u>Auto Map Joins</u>**
 
@@ -178,7 +176,7 @@ If tables are bucketed by a particular column and these tables are being used in
   </property>
 ```
 
-### Avoid Global Sorting in Hive
+### 7. Avoid Global Sorting in Hive
 
 Global Sorting can be achieved in Hive with ```ORDER BY``` clause, but this comes with a drawback. ```ORDER BY``` produces a result by setting the number of reducers to one, making it very inefficient for large datasets.
 
@@ -194,7 +192,7 @@ SORT BY id ASC, name DESC;
 
 Now each ```dept``` will be processed separately by a reducer and records will be sorted by ```id``` and ```name``` fields within each ```dept``` separately
 
-### Optimize LIMIT operator
+### 8. Optimize LIMIT operator
 
 By default LIMIT operator still executes the entire query, then only returns a limited results. Because this behavior is generally wasteful, it can be avoided by setting below properties
 
@@ -224,7 +222,7 @@ By default LIMIT operator still executes the entire query, then only returns a l
   </property>
 ```
 
-### Enable Parallel Execution
+### 9. Enable Parallel Execution
 
 Hive converts a query into one or more stages. Stages could be: MapReduce stage, Sampling stage, a Merge stage, a Limit stage. By default, Hive executes these stages one at a time. A particular job may consist of some stages that are not dependent on each other and could be executed in parallel. Allowing the overall job to complete quicker. Parallel execution can be enabled by setting below properties.
 
@@ -241,7 +239,7 @@ Hive converts a query into one or more stages. Stages could be: MapReduce stage,
   </property>
 ```
 
-### Enable Map-Reduce Strict Mode
+### 10. Enable Map-Reduce Strict Mode
 
 We can enable mapreduce stric mode by setting below property to strict
 
@@ -261,7 +259,7 @@ We can enable mapreduce stric mode by setting below property to strict
 </property>   
 ```
 
-### Single Reduce for Multi GROUP BY
+### 11. Single Reduce for Multi GROUP BY
 
 By enabling single reducer task for multi group by operations, we can combine multiple GROUP BY operations in a query into a single MapReduce job.
 
@@ -276,7 +274,7 @@ By enabling single reducer task for multi group by operations, we can combine mu
 </property>
 ```
 
-### Controls Parallel Reduce Tasks
+### 12. Controls Parallel Reduce Tasks
 
 We can control the number of parallel reduce tasks that can be run for a given hive query with below properties
 
@@ -302,7 +300,7 @@ We can also set the parallel reduce tasks to a fixed value with below property.
 set mapred.reduce.tasks=32;
 ```
 
-### Enable Vectorization
+### 13. Enable Vectorization
 
 By vectorized query execution, we can improve performance of operations like 'scans', 'aggregations', 'filters' and 'joins', by performing them in batches of 1024 rows at once instead of single row each time. We can enable vectorized query execution by setting below three properties:
 
@@ -312,7 +310,7 @@ set hive.vectorized.execution.reduce.enabled = true;
 set hive.vectorized.execution.reduce.groupby.enabled = true;
 ```
 
-### Enable Cost Based Optimization
+### 14. Enable Cost Based Optimization
 
 Recent Hive releases provided the feature of cost based optimization, one can achieve further optimizations based on query cost, resulting in potentially different decisions: how to order joins, which type of join to perform, degree of parallelism and others. Hive optimizes each query’s logical and physical execution plan before submitting for final execution. These optimizations are not based on the cost of the query
 
