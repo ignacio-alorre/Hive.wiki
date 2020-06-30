@@ -19,9 +19,11 @@
 
 ### 1. Execution Engine
 
-Using your execution engine as ```tez``` will increase the performance of your hive query. Tez is a new application framework built on Hadoop Yarn, which can execute complex-directed acyclic graphs of general data processing tasks. In many ways, it can be considered to be a much more flexible and powerful successor of the map-reduce framework.
+Using your execution engine as ```tez``` will increase the performance of your hive query. Tez is a client-side library framework built on Hadoop Yarn, which can execute complex directed acyclic graphs of general data processing tasks. In many ways, it can be considered to be a much more flexible and powerful successor of the map-reduce framework.
 
-Tez provides developers an API framework to write native YARN applications on Hadoop that bridges the spectrum of interactive and batch workloads. It allows those data access applications to work with petabytes of data over thousands of nodes.
+To understand better how Tex helps in optimizing the jobs, we will first look into the processing sequence of a MapReduce Job:
+
+
 
 [More About Tez](https://acadgild.com/blog/integrating-apache-tez-with-hadoop)
 
@@ -30,6 +32,44 @@ Tez provides developers an API framework to write native YARN applications on Ha
 ORC file format is best suitable for increasing your query performance. It can store data in a more optimized way than other file formats. ORC reduces the size of the original data up to 75%. As a result the speed of data processing also increases. 
 
 An ORC file contains rows in groups called as Stripes along with a file footer. ORC format improves the performance when Hive is processing the data.
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/orcCompr.png" alt="orcCompr" width="500"/>
+
+**<u>Create Tables with ORC File Format</u>
+
+We can create new hive table with ORC file format with just by adding ```STORED AS ORC``` clause to ```CREATE TABLE``` command in hive. Optionally we can provide compression techniques in ```TBLPROPERTIES``` clause.
+
+* The **Mapper** function **reads** data from the file system, **processes** it into Key-Value Pairs and **stores** temporarily on the **local disk**. These **Key-value pairs**, **grouped** on the key values, are **sent to the reducers** over the network.
+
+* On nodes where **Reducers** are to be run, the **data is received** and is saved on the local disk and **waits for the data** from **all** the **mappers to arrive**. Then, the entire set of values for a key is read into a single reducer, processed and further writes the output which is then further replicated based on the configuration.
+
+* As you can notice a whole **lot of unnecessary read/write** overhead is involved in a single MapReduce job. Multiple MapReduce jobs are run to accomplish a single Hive query and all outputs of the MapReduce Jobs are first written in the DFS and then transferred to nodes, and the cycle is repeated since there is no coordination between two MapReduce jobs.
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/mr.png" alt="mr" width="500"/>
+
+Apache Tez optimizes it by not breaking a Hive-query in multiple MapReduce Jobs. Since, Tez is a client-side library, to orchestrate the processing of MapReduce Jobs. Tez optimizes the jobs using the steps like the following:
+
+* Skipping the DFS write by the reducers and **piping** the **output** of a **reducer** directly **in** the **subsequent Mapper** as input.
+* **Cascading** a series of **Reducers without** intervening **Mapper steps**.
+* **Re-use** of **containers** for **successive phases** of **processing**.
+* Optimal Resource usage using **Pre-warmed containers**.
+* **Cost-based Optimizations**.
+* **Vectorized Query Processing**.
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/tez.png" alt="tez" width="500"/>
+
+
+**<u>Converting Existing Tables to ORC</u>**
+
+Create a table with the same schema as the source table and STORED AS ORC, then we can submit below command to copy data from regular old table new ORC formatted table.
+
+```
+CREATE TABLE EMP_ORC (id int, name string, age int, address string)
+STORED AS ORC tblproperties (“orc.compress" = “SNAPPY”);
+INSERT OVERWRITE TABLE EMP_ORC SELECT * FROM EMP;
+```
+
+
 
 ### 3. Partitioning
 
@@ -55,7 +95,20 @@ So if we maintain indexes, it will be easier for Hive query to look into the ind
 
 ### 6. Enable Compression in Hive
 
-Read more about it here: http://hadooptutorial.info/enable-compression-in-hive
+Compression techniques reduce the amount of data being transferred and so reduces the data transfer between mappers and reducers.
+
+For better result, you need to perform compression at both mapper and reducer side separately. Although gzip is considered as the best compression format but beware that it is not splittable and so should be applied with caution.
+
+Other formats are snappy, lzo, bzip, etc. You can set compression at mapper and reducer side using codes below-
+
+```
+set mapred.compress.map.output = true;
+set mapred.output.compress= true;
+```
+
+Also, the compressed file should not be more than few hundred MBs else it may impact the jobs
+
+[More about this](http://hadooptutorial.info/enable-compression-in-hive)
 
 ### 7. Optimize Joins
 
@@ -176,7 +229,7 @@ If tables are bucketed by a particular column and these tables are being used in
   </property>
 ```
 
-### 7. Avoid Global Sorting in Hive
+### 8. Avoid Global Sorting in Hive
 
 Global Sorting can be achieved in Hive with ```ORDER BY``` clause, but this comes with a drawback. ```ORDER BY``` produces a result by setting the number of reducers to one, making it very inefficient for large datasets.
 
@@ -192,7 +245,7 @@ SORT BY id ASC, name DESC;
 
 Now each ```dept``` will be processed separately by a reducer and records will be sorted by ```id``` and ```name``` fields within each ```dept``` separately
 
-### 8. Optimize LIMIT operator
+### 9. Optimize LIMIT operator
 
 By default LIMIT operator still executes the entire query, then only returns a limited results. Because this behavior is generally wasteful, it can be avoided by setting below properties
 
@@ -222,7 +275,7 @@ By default LIMIT operator still executes the entire query, then only returns a l
   </property>
 ```
 
-### 9. Enable Parallel Execution
+### 10. Enable Parallel Execution
 
 Hive converts a query into one or more stages. Stages could be: MapReduce stage, Sampling stage, a Merge stage, a Limit stage. By default, Hive executes these stages one at a time. A particular job may consist of some stages that are not dependent on each other and could be executed in parallel. Allowing the overall job to complete quicker. Parallel execution can be enabled by setting below properties.
 
@@ -239,7 +292,7 @@ Hive converts a query into one or more stages. Stages could be: MapReduce stage,
   </property>
 ```
 
-### 10. Enable Map-Reduce Strict Mode
+### 11. Enable Map-Reduce Strict Mode
 
 We can enable mapreduce stric mode by setting below property to strict
 
@@ -259,7 +312,7 @@ We can enable mapreduce stric mode by setting below property to strict
 </property>   
 ```
 
-### 11. Single Reduce for Multi GROUP BY
+### 12. Single Reduce for Multi GROUP BY
 
 By enabling single reducer task for multi group by operations, we can combine multiple GROUP BY operations in a query into a single MapReduce job.
 
@@ -274,7 +327,7 @@ By enabling single reducer task for multi group by operations, we can combine mu
 </property>
 ```
 
-### 12. Controls Parallel Reduce Tasks
+### 13. Controls Parallel Reduce Tasks
 
 We can control the number of parallel reduce tasks that can be run for a given hive query with below properties
 
@@ -300,7 +353,7 @@ We can also set the parallel reduce tasks to a fixed value with below property.
 set mapred.reduce.tasks=32;
 ```
 
-### 13. Enable Vectorization
+### 14. Enable Vectorization
 
 By vectorized query execution, we can improve performance of operations like 'scans', 'aggregations', 'filters' and 'joins', by performing them in batches of 1024 rows at once instead of single row each time. We can enable vectorized query execution by setting below three properties:
 
@@ -310,7 +363,7 @@ set hive.vectorized.execution.reduce.enabled = true;
 set hive.vectorized.execution.reduce.groupby.enabled = true;
 ```
 
-### 14. Enable Cost Based Optimization
+### 15. Enable Cost Based Optimization
 
 Recent Hive releases provided the feature of cost based optimization, one can achieve further optimizations based on query cost, resulting in potentially different decisions: how to order joins, which type of join to perform, degree of parallelism and others. Hive optimizes each query’s logical and physical execution plan before submitting for final execution. These optimizations are not based on the cost of the query
 
@@ -387,6 +440,12 @@ ANALYZE TABLE employee COMPUTE STATISTICS FOR COLUMNS;
 ANALYZE TABLE employee COMPUTE STATISTICS FOR COLUMNS id, dept;
 ```
 
+### 16. Avoiding unnecassary JOINs
+
+While using the aggregate functions in HIVE(like AVG, SUM, MAX, and etc), sometimes we tend to use JOINs unnecessarily to get the desired output. Instead, we can use windowing functions wherever it is required.
+
+Consider Using functions like STREAMABLE wherever it is applicable.
+ 
 
 
 Tuning up Hive Performance from an Administrative level:<br>
@@ -396,3 +455,5 @@ https://docs.cloudera.com/HDPDocuments/HDP3/HDP-3.1.0/performance-tuning/hive_pe
 * https://acadgild.com/blog/hive-optimization-techniques-with-examples
 * http://hadooptutorial.info/hive-performance-tuning/
 * https://docs.qubole.com/en/latest/user-guide/engines/hive/hive-mapjoin-options.html
+* https://www.linkedin.com/pulse/performance-tuning-hive-rohit-nimmala
+* https://towardsdatascience.com/apache-hive-optimization-techniques-1-ce55331dbf5e
