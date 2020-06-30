@@ -23,22 +23,6 @@ Using your execution engine as ```tez``` will increase the performance of your h
 
 To understand better how Tex helps in optimizing the jobs, we will first look into the processing sequence of a MapReduce Job:
 
-
-
-[More About Tez](https://acadgild.com/blog/integrating-apache-tez-with-hadoop)
-
-### 2. Usage of Suitable File format
-
-ORC file format is best suitable for increasing your query performance. It can store data in a more optimized way than other file formats. ORC reduces the size of the original data up to 75%. As a result the speed of data processing also increases. 
-
-An ORC file contains rows in groups called as Stripes along with a file footer. ORC format improves the performance when Hive is processing the data.
-
-<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/orcCompr.png" alt="orcCompr" width="500"/>
-
-**<u>Create Tables with ORC File Format</u>
-
-We can create new hive table with ORC file format with just by adding ```STORED AS ORC``` clause to ```CREATE TABLE``` command in hive. Optionally we can provide compression techniques in ```TBLPROPERTIES``` clause.
-
 * The **Mapper** function **reads** data from the file system, **processes** it into Key-Value Pairs and **stores** temporarily on the **local disk**. These **Key-value pairs**, **grouped** on the key values, are **sent to the reducers** over the network.
 
 * On nodes where **Reducers** are to be run, the **data is received** and is saved on the local disk and **waits for the data** from **all** the **mappers to arrive**. Then, the entire set of values for a key is read into a single reducer, processed and further writes the output which is then further replicated based on the configuration.
@@ -58,6 +42,19 @@ Apache Tez optimizes it by not breaking a Hive-query in multiple MapReduce Jobs.
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/misc/tez.png" alt="tez" width="500"/>
 
+[More About Tez](https://acadgild.com/blog/integrating-apache-tez-with-hadoop)
+
+### 2. Usage of Suitable File format
+
+ORC file format is best suitable for increasing your query performance. It can store data in a more optimized way than other file formats. ORC reduces the size of the original data up to 75%. As a result the speed of data processing also increases. 
+
+An ORC file contains rows in groups called as Stripes along with a file footer. ORC format improves the performance when Hive is processing the data.
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/misc/orcCompr.png" alt="orcCompr" width="500"/>
+
+**<u>Create Tables with ORC File Format</u>**
+
+We can create new hive table with ORC file format with just by adding ```STORED AS ORC``` clause to ```CREATE TABLE``` command in hive. Optionally we can provide compression techniques in ```TBLPROPERTIES``` clause.
 
 **<u>Converting Existing Tables to ORC</u>**
 
