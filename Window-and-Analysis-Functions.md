@@ -307,7 +307,7 @@ FROM D_sensor
 where sensor = 'S1';
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/ntile.png" alt="ntile" width="700"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/ntiles.png" alt="ntiles" width="700"/>
 
 **Sources**
 * https://acadgild.com/blog/windowing-functions-in-hive
