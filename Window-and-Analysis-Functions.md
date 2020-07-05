@@ -316,3 +316,4 @@ where sensor = 'S1';
 * https://docs.cloudera.com/HDPDocuments/HDP2/HDP-2.0.0.2/ds_Hive/language_manual/ptf-window.html
 * https://cwiki.apache.org/confluence/display/Hive/LanguageManual+WindowingAndAnalytics
 * https://dzone.com/articles/difference-between-rownumber
+* https://stackoverflow.com/a/7747342/1773841
