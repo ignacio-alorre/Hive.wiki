@@ -4,6 +4,11 @@ Windowing allows you to create a window on a set of data further allowing aggreg
 
 ### Position functions
 
+* LEAD
+* LAG
+* FIRST_VALUE
+* LAST_VALUE
+
 Creating a partitioned table to demo the results of these functions
 
 ```sql
@@ -31,10 +36,10 @@ VALUES
 (11, '2020-03-04') 
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sensors.png" alt="sensors" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sensors.png" alt="sensors" width="700"/>
 
 
-### LEAD
+### 1- LEAD
 
 This function returns the value of an expression using column values from a following row. You specify an integer offset, which designates a row position some number of rows after to the current row, by default it is one row. Any column references in the expression argument refer to column values from that later row. Returns null, or a given value as 3rd parameter, when the lead for the current row extends beyond the end of the window
 
@@ -51,9 +56,9 @@ LEAD(value, 1 , 0) OVER (PARTITION BY sensor ORDER BY date) as leadValue
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/lead.png" alt="lead" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/lead.png" alt="lead" width="700"/>
 
-### LAG
+### 2- LAG
 
 This function returns the value of an expression using column values from a preceding row. You specify an integer offset, which designates a row position some number of rows previous to the current row, by default this value is 1. Any column references in the expression argument refer to column values from that prior row. Returns null, or a given value as 3rd parameter, when the lag for the current row extends before the beginning of the window
 
@@ -70,9 +75,9 @@ LAG(value, 1, 0) OVER (PARTITION BY sensor ORDER BY date) as prevValue
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/lag.png" alt="lag" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/lag.png" alt="lag" width="700"/>
 
-### FIRST VALUE
+### 3- FIRST VALUE
 This takes at most two parameters. The first parameter is the column for which you want the first value, the second (optional) parameter must be a boolean which define if we skip null values (True) or not (False, by default). Returns the expression value from the first row in the window. The return value is NULL if the input expression is NULL.
 
 **Syntax**<br>
@@ -88,9 +93,9 @@ FIRST_VALUE(value) OVER (PARTITION BY sensor ORDER BY date) as avgVal
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/first.png" alt="first" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/first.png" alt="first" width="700"/>
 
-### LAST_VALUE
+### 4- LAST_VALUE
 
 This takes at most two parameters. The first parameter is the column for which you want the last value, the second (optional) parameter must be a boolean which define if we skip null values (True) or not (False, by default). Returns the expression value from the last row in the window. The return value is NULL if the input expression is NULL.
 
@@ -107,7 +112,7 @@ LAST_VALUE(value) OVER (PARTITION BY sensor ORDER BY date) as lastVal
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/last.png" alt="last" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/last.png" alt="last" width="700"/>
 
 
 ## Aggregation Functions
@@ -118,7 +123,7 @@ FROM D_sensor;
 * MAX
 * AVG
 
-### COUNT
+### 1- COUNT
 
 Returns the ```COUNT``` the number of rows in the partition
 
@@ -130,7 +135,9 @@ COUNT(value) OVER (PARTITION BY sensor ORDER BY date ROWS BETWEEN 2 PRECEDING AN
 FROM D_sensor;
 ```
 
-### SUM
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/count.png" alt="count" width="700"/>
+
+### 2- SUM
 
 Returns the ```SUM``` of the values which fall in the given window
 
@@ -142,7 +149,7 @@ SUM(value) OVER (PARTITION BY sensor ORDER BY date ROWS BETWEEN 1 PRECEDING AND 
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sumStep1.png" alt="sumStep1" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sumStep1.png" alt="sumStep1" width="700"/>
 
 **Example**<br>
 ```sql
@@ -152,7 +159,7 @@ SUM(value) OVER (PARTITION BY sensor ORDER BY date ROWS BETWEEN 2 PRECEDING AND 
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sumStep2.png" alt="sumStep2" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sumStep2.png" alt="sumStep2" width="700"/>
 
 ### MIN
 
@@ -166,7 +173,7 @@ MIN(value) OVER (PARTITION BY sensor ORDER BY date ROWS BETWEEN 2 PRECEDING AND 
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/min.png" alt="min" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/min.png" alt="min" width="700"/>
 
 ### MAX
 
@@ -180,7 +187,7 @@ MAX(value) OVER (PARTITION BY sensor ORDER BY date ROWS BETWEEN 2 PRECEDING AND 
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/max.png" alt="max" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/max.png" alt="max" width="700"/>
 
 ### AVG
 
@@ -194,7 +201,7 @@ AVG(value) OVER (PARTITION BY sensor ORDER BY date ROWS BETWEEN 2 PRECEDING AND 
 FROM D_sensor;
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/avg.png" alt="avg" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/avg.png" alt="avg" width="700"/>
 
 
 ## Analytics functions
@@ -221,7 +228,7 @@ VALUES
 (14, '2020-03-04')
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sensorS1.png" alt="sensorS1" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/sensorS1.png" alt="sensorS1" width="700"/>
 
 ### ROW_NUMBER
 
@@ -247,7 +254,7 @@ FROM D_sensor
 where sensor = 'S1';
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/rankrow.png" alt="rankrow" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/rankrow.png" alt="rankrow" width="700"/>
 
 ### CUME_DIST
 
@@ -285,7 +292,7 @@ FROM D_sensor
 where sensor = 'S1';
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/cumepercent.png" alt="cumepercent" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/cumepercent.png" alt="cumepercent" width="700"/>
 
 ### NTILE
 
@@ -300,7 +307,7 @@ FROM D_sensor
 where sensor = 'S1';
 ```
 
-<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/ntile.png" alt="ntile" width="300"/>
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/ntile.png" alt="ntile" width="700"/>
 
 **Sources**
 * https://acadgild.com/blog/windowing-functions-in-hive
