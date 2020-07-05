@@ -315,5 +315,4 @@ where sensor = 'S1';
 * https://acadgild.com/blog/windowing-functions-in-hive
 * https://docs.cloudera.com/HDPDocuments/HDP2/HDP-2.0.0.2/ds_Hive/language_manual/ptf-window.html
 * https://cwiki.apache.org/confluence/display/Hive/LanguageManual+WindowingAndAnalytics
-* https://towardsdatascience.com/crack-sql-interviews-6a5fc90ec763
 * https://dzone.com/articles/difference-between-rownumber
