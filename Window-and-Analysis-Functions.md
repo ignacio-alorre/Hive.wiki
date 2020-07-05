@@ -1,5 +1,7 @@
 Windowing allows you to create a window on a set of data further allowing aggregation surrounding that data.
 
+**Important**: For all these examples I used a partitioned table, but it is not necessary, the partitions inside the OVER() clause can be any field of the hive table, independently if the table do have a partition or not.
+
 [Source Code](https://github.com/ignacio-alorre/Hive/blob/master/HiveWindow.hql)
 
 ### Position functions
