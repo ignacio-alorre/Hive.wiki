@@ -342,6 +342,7 @@ Notes:<br>
 * Since we need to compare values of two consecutive rows we need to use LAG()
 * We need to ```GROUP BY``` mdate, so in the OVER() we **musn't** add ```PARTITION BY``` mdate, otherwise we will get nulls
 * We can add an function inside a function, for example ```LAG(COUNT(VISITORS), 1, 0)```
+* In case we may face duplicates or same visitors coming twice same day, we need to add in **both** ```COUNT()``` the ```DISTINCT```
 
 ```sql
 select mdate, cnt,
@@ -349,8 +350,8 @@ case when cnt-prev > 0 then cnt-prev else 0 end as visitorsGain,
 case when cnt-prev < 0 then prev-cnt else 0 end as visitorsLoss
 from(
 select mdate,
-count(visitor) as cnt,
-LAG(count(visitor),1, 0) over (order by mdate) as prev 
+count(distinct visitor) as cnt,
+LAG(count(distinct visitor),1, 0) over (order by mdate) as prev 
 from d_visitors
 group by mdate) vc
 ```
