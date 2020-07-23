@@ -311,6 +311,51 @@ where sensor = 'S1';
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/windows/ntiles.png" alt="ntiles" width="700"/>
 
+
+### Amazon Interview Question
+
+Given the number of visitors in a museum, we want to know the gain and loss in the number of visitors with respect each day
+
+For example
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/amqst.png" alt="amqst" width="700"/>
+
+```sql
+CREATE TABLE IF NOT EXISTS d_visitors 
+(mdate string, visitor string)
+
+INSERT INTO TABLE d_visitors VALUES 
+('2019-01-01', 'v1'), 
+('2019-01-01', 'v2'), 
+('2019-01-01', 'v3'), 
+('2019-01-02', 'v2'), 
+('2019-01-03', 'v2'), 
+('2019-01-03', 'v4'), 
+('2019-01-03', 'v5')
+```
+
+Should return:
+
+<img src="/ignacio-alorre/Hive/blob/master/_Img/windows/amres.png" alt="amres" width="700"/>
+
+Notes:<br>
+* Since we need to compare values of two consecutive rows we need to use LAG()
+* We need to ```GROUP BY``` mdate, so in the OVER() we **musn't** add ```PARTITION BY``` mdate, otherwise we will get nulls
+* We can add an function inside a function, for example ```LAG(COUNT(VISITORS), 1, 0)```
+
+```sql
+select mdate, cnt,
+case when cnt-prev > 0 then cnt-prev else 0 end as visitorsGain,
+case when cnt-prev < 0 then prev-cnt else 0 end as visitorsLoss
+from(
+select mdate,
+count(visitor) as cnt,
+LAG(count(visitor),1, 0) over (order by mdate) as prev 
+from d_visitors
+group by mdate) vc
+```
+
+
 **Sources**
 * https://acadgild.com/blog/windowing-functions-in-hive
 * https://docs.cloudera.com/HDPDocuments/HDP2/HDP-2.0.0.2/ds_Hive/language_manual/ptf-window.html
