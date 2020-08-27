@@ -67,6 +67,7 @@ Returns those rows from the left table which join key (```segment```) is not pre
 select c.*, o.discount from
 D_customer c join D_offers o
 on c.segment = o.segment
+where o.segment is null
 ```
 
 <img src="/ignacio-alorre/Hive/blob/master/_Img/joins/join4.png" alt="join4" width="800"/>
